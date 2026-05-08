@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404: Boyfriend Not Found 💔</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Quicksand:wght@400;500;600;700&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink: #ffb3c6;
+      --deep-pink: #ff4d8b;
+      --blush: #ffe4ec;
+      --lavender: #d4b8e0;
+      --night: #0f0a1e;
+      --night2: #1a1030;
+      --night3: #251840;
+      --text: #f5e6ff;
+      --text-muted: #a89bc2;
+      --accent: #7c3aed;
+      --accent2: #c084fc;
+      --terminal-green: #4afa9a;
+      --terminal-dim: #2d6b4a;
+      --code-bg: #0d0d1a;
+      --heart: #ff6b9d;
+      --star: #ffd6a5;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: var(--night);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* Starfield */
+    #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .star {
+      position: absolute; border-radius: 50%; background: white;
+      animation: twinkle var(--d, 3s) infinite ease-in-out; opacity: 0;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.8); }
+      50% { opacity: var(--o, 0.8); transform: scale(1.2); }
+    }
+
+    /* Floating hearts */
+    .float-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .fheart {
+      position: absolute; bottom: -40px; font-size: var(--sz, 20px); opacity: 0;
+      animation: floatUp var(--fd, 8s) var(--delay, 0s) infinite ease-in;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+      10% { opacity: 0.7; }
+      90% { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(-110vh) rotate(var(--rot, 20deg)); }
+    }
+
+    /* Cockroach */
+    #cockroach {
+      position: fixed; font-size: 28px; z-index: 9999;
+      pointer-events: none; transition: none;
+      filter: drop-shadow(0 0 6px rgba(255,77,139,0.4));
+      animation: roachWiggle 0.15s infinite;
+    }
+    @keyframes roachWiggle {
+      0%, 100% { transform: rotate(-8deg) scaleX(var(--flip,1)); }
+      50% { transform: rotate(8deg) scaleX(var(--flip,1)); }
+    }
+
+    /* Main layout */
+    .container { position: relative; z-index: 10; max-width: 800px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* Error header */
+    .error-header { text-align: center; margin-bottom: 48px; }
+    .error-code {
+      font-family: 'Fira Code', monospace;
+      font-size: clamp(72px, 18vw, 130px);
+      font-weight: 500; color: transparent;
+      background: linear-gradient(135deg, var(--deep-pink), var(--accent2), var(--lavender));
+      -webkit-background-clip: text; background-clip: text;
+      line-height: 1; letter-spacing: -2px;
+      animation: glitch 4s infinite;
+    }
+    @keyframes glitch {
+      0%, 90%, 100% { filter: none; transform: translate(0); }
+      92% { filter: hue-rotate(90deg); transform: translate(-3px, 1px); }
+      94% { filter: hue-rotate(-60deg); transform: translate(3px, -1px); }
+      96% { filter: none; transform: translate(0); }
+    }
+    .error-sub { font-family: 'Fira Code', monospace; font-size: 14px; color: var(--terminal-green); margin-top: 8px; letter-spacing: 2px; }
+
+    /* Terminal */
+    .terminal {
+      background: var(--code-bg); border: 1px solid #2a1f4a; border-radius: 12px;
+      overflow: hidden; margin-bottom: 40px;
+      box-shadow: 0 0 40px rgba(124, 58, 237, 0.15);
+    }
+    .terminal-bar {
+      background: #1a0f2e; padding: 10px 16px;
+      display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #2a1f4a;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+    .terminal-title { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--text-muted); margin-left: 8px; }
+    .terminal-body { padding: 20px 24px; font-family: 'Fira Code', monospace; font-size: 13px; line-height: 2; }
+    .t-prompt { color: var(--accent2); }
+    .t-cmd { color: var(--text); }
+    .t-out { color: var(--text-muted); padding-left: 16px; }
+    .t-error { color: #ff6b6b; }
+    .t-success { color: var(--terminal-green); }
+    .t-pink { color: var(--pink); }
+    .t-heart { color: var(--heart); }
+    .t-comment { color: #4a3d6b; font-style: italic; }
+    .cursor { display: inline-block; width: 8px; height: 14px; background: var(--terminal-green); animation: blink 1s step-end infinite; vertical-align: middle; margin-left: 2px; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* Meters */
+    .meter-card { background: var(--night2); border: 1px solid #2a1f4a; border-radius: 16px; padding: 28px; margin-bottom: 32px; }
+    .meter-label { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--text-muted); letter-spacing: 2px; margin-bottom: 12px; }
+    .meter-bar-wrap { background: #0d0a1a; border-radius: 999px; height: 8px; overflow: hidden; margin-bottom: 8px; }
+    .meter-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--deep-pink), var(--accent2)); animation: pulse-bar 2s ease-in-out infinite; }
+    @keyframes pulse-bar { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    .meter-val { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--text-muted); text-align: right; }
+    .meters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .metric-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+
+    /* Message card */
+    .message-card {
+      background: var(--night2); border: 1px solid #3d2060;
+      border-radius: 20px; padding: 36px; margin-bottom: 32px;
+      position: relative; overflow: hidden;
+    }
+    .message-card::before {
+      content: ''; position: absolute; top: -50%; left: -20%;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(192,132,252,0.08), transparent 70%);
+      border-radius: 50%;
+    }
+    .message-card::after {
+      content: ''; position: absolute; bottom: -30%; right: -10%;
+      width: 150px; height: 150px;
+      background: radial-gradient(circle, rgba(255,77,139,0.06), transparent 70%);
+      border-radius: 50%;
+    }
+    .message-tag { font-family: 'Fira Code', monospace; font-size: 10px; color: var(--accent2); letter-spacing: 3px; margin-bottom: 20px; opacity: 0.7; }
+    .message-text { font-size: 17px; line-height: 1.9; color: var(--text); font-weight: 500; }
+    .message-text em { color: var(--pink); font-style: normal; font-weight: 700; }
+    .message-text .code-word {
+      font-family: 'Fira Code', monospace; background: rgba(192,132,252,0.15);
+      color: var(--accent2); padding: 1px 6px; border-radius: 4px; font-size: 14px;
+    }
+
+    /* Memories */
+    .section-title { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--text-muted); letter-spacing: 3px; margin-bottom: 20px; }
+    .memories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 40px; }
+    .memory-card {
+      background: var(--night2); border: 1px solid #2a1f4a;
+      border-radius: 14px; padding: 20px; text-align: center;
+      transition: transform 0.3s, border-color 0.3s; cursor: default;
+    }
+    .memory-card:hover { transform: translateY(-4px); border-color: var(--accent2); }
+    .memory-emoji { font-size: 32px; margin-bottom: 10px; display: block; }
+    .memory-title { font-weight: 700; font-size: 14px; color: var(--pink); margin-bottom: 4px; }
+    .memory-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    /* Commit log */
+    .commit-log { background: var(--code-bg); border: 1px solid #2a1f4a; border-radius: 12px; padding: 20px 24px; margin-bottom: 40px; font-family: 'Fira Code', monospace; font-size: 12px; }
+    .commit-row { display: flex; align-items: flex-start; gap: 16px; padding: 10px 0; border-bottom: 1px solid #150d2a; }
+    .commit-row:last-child { border-bottom: none; }
+    .commit-hash { color: var(--accent2); min-width: 70px; }
+    .commit-msg { color: var(--text); flex: 1; }
+    .commit-time { color: var(--text-muted); min-width: 80px; text-align: right; }
+    .commit-heart { color: var(--heart); }
+
+    /* ── BUTTONS SECTION ── */
+    .buttons-section { margin-bottom: 40px; }
+    .buttons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .fun-btn {
+      background: var(--night2); border: 1px solid #3a2060;
+      border-radius: 14px; padding: 16px 20px;
+      color: var(--text); font-family: 'Quicksand', sans-serif;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      display: flex; align-items: center; gap: 10px;
+      text-align: left;
+    }
+    .fun-btn:hover { transform: translateY(-3px); border-color: var(--deep-pink); box-shadow: 0 6px 24px rgba(255,77,139,0.2); }
+    .fun-btn:active { transform: scale(0.97); }
+    .fun-btn .btn-icon { font-size: 22px; flex-shrink: 0; }
+    .fun-btn .btn-label { line-height: 1.3; }
+    .fun-btn .btn-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: linear-gradient(135deg, #2a1040, #1a0f2e);
+      border: 1px solid var(--deep-pink); border-radius: 12px;
+      padding: 14px 28px; font-family: 'Fira Code', monospace; font-size: 13px;
+      color: var(--pink); z-index: 9999; opacity: 0;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+      text-align: center; max-width: 320px;
+      box-shadow: 0 8px 32px rgba(255,77,139,0.3);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* Love letter modal */
+    #modal-overlay {
+      position: fixed; inset: 0; background: rgba(10,5,25,0.85);
+      z-index: 9000; display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    #modal-overlay.open { display: flex; }
+    #modal-box {
+      background: var(--night2); border: 1px solid #5d2080;
+      border-radius: 24px; padding: 40px; max-width: 480px; width: 90%;
+      position: relative; animation: popIn 0.3s ease;
+    }
+    @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    #modal-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; border: none; color: var(--text-muted);
+      font-size: 20px; cursor: pointer; font-family: 'Fira Code', monospace;
+    }
+    #modal-close:hover { color: var(--deep-pink); }
+    #modal-title { font-family: 'Fira Code', monospace; font-size: 11px; color: var(--accent2); letter-spacing: 3px; margin-bottom: 20px; }
+    #modal-content { font-size: 16px; line-height: 1.9; color: var(--text); font-weight: 500; }
+    #modal-content em { color: var(--pink); font-style: normal; font-weight: 700; }
+
+    /* Ping section */
+    .ping-section { text-align: center; padding: 40px 0; }
+    .ping-title { font-family: 'Fira Code', monospace; font-size: 13px; color: var(--text-muted); letter-spacing: 2px; margin-bottom: 24px; }
+    .ping-btn {
+      background: linear-gradient(135deg, var(--deep-pink), var(--accent));
+      border: none; border-radius: 999px; padding: 14px 40px;
+      color: white; font-family: 'Quicksand', sans-serif;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s; letter-spacing: 1px;
+    }
+    .ping-btn:hover { transform: scale(1.05); box-shadow: 0 8px 30px rgba(255,77,139,0.4); }
+    .ping-btn:active { transform: scale(0.97); }
+    #ping-response { margin-top: 20px; font-family: 'Fira Code', monospace; font-size: 13px; color: var(--terminal-green); min-height: 40px; }
+
+    /* Uptime */
+    .uptime-bar { display: flex; gap: 3px; margin-bottom: 8px; flex-wrap: wrap; }
+    .uptime-day { width: 14px; height: 14px; border-radius: 3px; background: var(--night3); }
+    .uptime-day.on { background: var(--deep-pink); }
+    .uptime-day.dim { background: rgba(255,77,139,0.3); }
+
+    /* Friends card */
+    .friends-card {
+      background: var(--night2); border: 1px solid #2a1f4a;
+      border-radius: 16px; padding: 28px; margin-bottom: 32px;
+    }
+    .friends-row { display: flex; gap: 20px; flex-wrap: wrap; }
+    .friend-chip {
+      background: var(--night3); border: 1px solid #3a2060;
+      border-radius: 12px; padding: 14px 20px;
+      display: flex; align-items: center; gap: 10px;
+      flex: 1; min-width: 160px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .friend-chip:hover { transform: translateY(-2px); border-color: var(--accent2); }
+    .friend-avatar { font-size: 28px; }
+    .friend-name { font-weight: 700; font-size: 14px; color: var(--pink); }
+    .friend-role { font-size: 11px; color: var(--text-muted); font-family: 'Fira Code', monospace; }
+
+    .big-heart { text-align: center; font-size: 64px; margin: 16px 0 32px; animation: heartbeat 1.5s ease-in-out infinite; display: block; }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.15); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.1); }
+      70% { transform: scale(1); }
+    }
+
+    footer { text-align: center; padding: 40px 0 20px; font-family: 'Fira Code', monospace; font-size: 11px; color: var(--text-muted); position: relative; z-index: 10; }
+    footer span { color: var(--heart); }
+
+    @media (max-width: 480px) {
+      .meters-grid { grid-template-columns: 1fr; }
+      .memories-grid { grid-template-columns: 1fr 1fr; }
+      .commit-time { display: none; }
+      .buttons-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div class="float-hearts" id="hearts"></div>
+<div id="cockroach">🪳</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- Love letter modal -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <button id="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-title">// LOVE_LETTER.TXT — DECRYPTED</div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Error Header -->
+  <div class="error-header">
+    <div class="error-code">404</div>
+    <div class="error-sub">// BOYFRIEND_NOT_FOUND :: HEART.STATUS = BROKEN</div>
+  </div>
+
+  <span class="big-heart">💔</span>
+
+  <!-- Terminal -->
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      <span class="terminal-title">bash — heart-monitor.sh</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-prompt">~ $</span> <span class="t-cmd">ping boyfriend --host=universe --timeout=forever</span></div>
+      <div class="t-out t-error">Request timeout for icmp_seq 0</div>
+      <div class="t-out t-error">Request timeout for icmp_seq 1</div>
+      <div class="t-out t-error">Request timeout for icmp_seq 2</div>
+      <br/>
+      <div><span class="t-prompt">~ $</span> <span class="t-cmd">git log --author="him" --oneline</span></div>
+      <div class="t-out t-success">a3f7b2e 💕 feat: added first hug to memory bank</div>
+      <div class="t-out t-success">c91d4a1 💕 fix: patched broken heart with his smile</div>
+      <div class="t-out t-success">7e2f830 💕 feat: deployed laughing-till-we-cry module</div>
+      <div class="t-out t-success">1b5cc09 💕 chore: stayed up late talking again</div>
+      <br/>
+      <div><span class="t-prompt">~ $</span> <span class="t-cmd">cat /etc/feelings</span></div>
+      <div class="t-out t-pink">MISS_LEVEL=99999 # integer overflow 💗</div>
+      <div class="t-out t-pink">LOVE_STATUS=infinite # no upper bound</div>
+      <div class="t-out t-pink">HEART_STATE=soft_and_broken</div>
+      <div class="t-out t-comment"># TODO: come back soon please 🥺</div>
+      <br/>
+      <div><span class="t-prompt">~ $</span> <span class="t-cmd">sudo bring-him-back --now</span></div>
+      <div class="t-out t-error">[sudo] password: <span class="t-heart">iloveyou</span></div>
+      <div class="t-out t-error">Error: cannot locate boyfriend in any known namespace</div>
+      <div class="t-out t-error">Suggestion: try crying a little first, then try again</div>
+      <br/>
+      <div><span class="t-prompt">~ $</span> <span class="t-cmd">whoami --witnesses</span></div>
+      <div class="t-out t-success">witnesses: mahan 🪲  aniket 🪲  (they know everything, don't ask)</div>
+      <br/>
+      <div><span class="t-prompt">~ $</span> <span class="t-cmd">█</span><span class="cursor"></span></div>
+    </div>
+  </div>
+
+  <!-- Meters -->
+  <div class="meter-card">
+    <div class="meter-label">// SYSTEM DIAGNOSTICS</div>
+    <div class="meters-grid">
+      <div>
+        <div class="metric-label">💔 Missing him</div>
+        <div class="meter-bar-wrap"><div class="meter-bar" style="width:100%"></div></div>
+        <div class="meter-val">100% (overflow)</div>
+      </div>
+      <div>
+        <div class="metric-label">😢 Tear production</div>
+        <div class="meter-bar-wrap"><div class="meter-bar" style="width:87%;background:linear-gradient(90deg,#60a5fa,#a78bfa)"></div></div>
+        <div class="meter-val">87.4 ml/hr</div>
+      </div>
+      <div>
+        <div class="metric-label">🥺 Cuteness deployed</div>
+        <div class="meter-bar-wrap"><div class="meter-bar" style="width:95%;background:linear-gradient(90deg,var(--pink),var(--lavender))"></div></div>
+        <div class="meter-val">95% loaded</div>
+      </div>
+      <div>
+        <div class="metric-label">💜 Love remaining</div>
+        <div class="meter-bar-wrap"><div class="meter-bar" style="width:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+        <div class="meter-val">∞ (unbounded)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friends section -->
+  <div class="section-title">// WITNESSES_IN_THE_CRIME_OF_LOVE.JSON</div>
+  <div class="friends-card">
+    <div class="friends-row">
+      <div class="friend-chip">
+        <div class="friend-avatar">🪲</div>
+        <div>
+          <div class="friend-name">Mahan</div>
+          <div class="friend-role">chief chaos officer</div>
+        </div>
+      </div>
+      <div class="friend-chip">
+        <div class="friend-avatar">🪲</div>
+        <div>
+          <div class="friend-name">Aniket</div>
+          <div class="friend-role">senior gossip engineer</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px;font-family:'Fira Code',monospace;font-size:11px;color:var(--text-muted)">
+      // these two know. they were there. they saw everything. 🪳
+    </div>
+  </div>
+
+  <!-- Message -->
+  <div class="message-card">
+    <div class="message-tag">// FROM: HER &nbsp; TO: YOU &nbsp; PRIORITY: URGENT</div>
+    <div class="message-text">
+      Hey you, my favourite <span class="code-word">human.exe</span> 🥺<br/><br/>
+      I've been running a <span class="code-word">grep -r "you"</span> through every room,
+      every memory, every quiet second of my day — and somehow
+      <em>you're everywhere</em> and nowhere at the same time.<br/><br/>
+      My heart keeps throwing <span class="code-word">NullPointerException</span> every time I reach
+      for you and you're not there. The <span class="code-word">uptime</span> on my happiness
+      has dropped significantly since your last <em>commit</em>. 🫂<br/><br/>
+      We built something on <em>Vercel</em> and <em>GitHub</em>, you and me —
+      and even when the deploys broke and the PRs were messy,
+      <em>you were my favourite part of every push.</em><br/><br/>
+      Come back soon. My heart is throwing 503s and
+      the only hotfix is <em>you.</em> 💗
+    </div>
+  </div>
+
+  <!-- FUN BUTTONS -->
+  <div class="buttons-section">
+    <div class="section-title">// INTERACTIVE_MODULES.SH</div>
+    <div class="buttons-grid">
+
+      <button class="fun-btn" onclick="showLoveLetter()">
+        <span class="btn-icon">💌</span>
+        <div class="btn-label">
+          <div>Read Love Letter</div>
+          <div class="btn-sub">decrypt feelings.txt</div>
+        </div>
+      </button>
+
+      <button class="fun-btn" onclick="rollReason()">
+        <span class="btn-icon">🎲</span>
+        <div class="btn-label">
+          <div>Why I Miss You</div>
+          <div class="btn-sub">random reason generator</div>
+        </div>
+      </button>
+
+      <button class="fun-btn" onclick="callMahan()">
+        <span class="btn-icon">🪲</span>
+        <div class="btn-label">
+          <div>Ask Mahan</div>
+          <div class="btn-sub">he always knows</div>
+        </div>
+      </button>
+
+      <button class="fun-btn" onclick="callAniket()">
+        <span class="btn-icon">🪲</span>
+        <div class="btn-label">
+          <div>Ask Aniket</div>
+          <div class="btn-sub">senior gossip report</div>
+        </div>
+      </button>
+
+      <button class="fun-btn" onclick="deployCuddle()">
+        <span class="btn-icon">🫂</span>
+        <div class="btn-label">
+          <div>Deploy a Hug</div>
+          <div class="btn-sub">npm run hug --force</div>
+        </div>
+      </button>
+
+      <button class="fun-btn" onclick="releaseCockroach()">
+        <span class="btn-icon">🪳</span>
+        <div class="btn-label">
+          <div>Release the Roach</div>
+          <div class="btn-sub">chaos mode: ON</div>
+        </div>
+      </button>
+
+      <button class="fun-btn" onclick="commitMemory()">
+        <span class="btn-icon">✨</span>
+        <div class="btn-label">
+          <div>Add a Memory</div>
+          <div class="btn-sub">git commit -m "💕"</div>
+        </div>
+      </button>
+
+      <button class="fun-btn" onclick="rebootHeart()">
+        <span class="btn-icon">🔄</span>
+        <div class="btn-label">
+          <div>Reboot Heart</div>
+          <div class="btn-sub">sudo systemctl restart love</div>
+        </div>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Memories -->
+  <div class="section-title">// CHERISHED_MEMORIES.DB — READ ONLY</div>
+  <div class="memories-grid" id="memories-grid">
+    <div class="memory-card"><span class="memory-emoji">☕</span><div class="memory-title">Late night calls</div><div class="memory-desc">3am conversations that felt like the whole world</div></div>
+    <div class="memory-card"><span class="memory-emoji">💻</span><div class="memory-title">Coding together</div><div class="memory-desc">Debugging side by side, laughing at our own bugs</div></div>
+    <div class="memory-card"><span class="memory-emoji">🚀</span><div class="memory-title">First deploy</div><div class="memory-desc">Watching it go live on Vercel, you were so proud</div></div>
+    <div class="memory-card"><span class="memory-emoji">🌙</span><div class="memory-title">Quiet moments</div><div class="memory-desc">Just existing together, no words needed</div></div>
+    <div class="memory-card"><span class="memory-emoji">🐛</span><div class="memory-title">Fix my code?</div><div class="memory-desc">You always knew exactly what was wrong with me too</div></div>
+    <div class="memory-card"><span class="memory-emoji">💌</span><div class="memory-title">Little texts</div><div class="memory-desc">Your good morning pings that made everything load faster</div></div>
+  </div>
+
+  <!-- Commit log -->
+  <div class="section-title">// GIT LOG — US.REPO</div>
+  <div class="commit-log">
+    <div class="commit-row"><span class="commit-hash">f4a9b3c</span><span class="commit-msg commit-heart">💕 init: met you and everything changed</span><span class="commit-time">a while ago</span></div>
+    <div class="commit-row"><span class="commit-hash">8d2e1f7</span><span class="commit-msg commit-heart">💕 feat: first laugh that made my stomach hurt</span><span class="commit-time">cherished</span></div>
+    <div class="commit-row"><span class="commit-hash">3c9a054</span><span class="commit-msg commit-heart">💕 feat: vercel + github nights with you</span><span class="commit-time">the best</span></div>
+    <div class="commit-row"><span class="commit-hash">b2f1a09</span><span class="commit-msg commit-heart">💕 chore: mahan & aniket witnessed this 🪲🪲</span><span class="commit-time">they saw</span></div>
+    <div class="commit-row"><span class="commit-hash">1e7f283</span><span class="commit-msg commit-heart">💕 fix: you fixed a piece of me I didn't know was broken</span><span class="commit-time">always</span></div>
+    <div class="commit-row"><span class="commit-hash">9b6c410</span><span class="commit-msg" style="color:#ff6b6b">💔 breaking: you're not here right now</span><span class="commit-time">now</span></div>
+    <div class="commit-row"><span class="commit-hash">0000000</span><span class="commit-msg" style="color:var(--terminal-green)">⏳ pending: come back soon...<span class="cursor"></span></span><span class="commit-time">soon?</span></div>
+  </div>
+
+  <!-- Uptime -->
+  <div class="meter-card">
+    <div class="meter-label">// DAYS_WITHOUT_YOU.ACTIVITY — (every red day = one sad day)</div>
+    <div class="uptime-bar" id="uptime-bar"></div>
+    <div style="font-size:11px;color:var(--text-muted);font-family:'Fira Code',monospace">
+      heart.uptime = <span style="color:var(--heart)">0%</span> &nbsp;|&nbsp;
+      smile.status = <span style="color:#ff6b6b">degraded</span> &nbsp;|&nbsp;
+      love.uptime = <span style="color:var(--terminal-green)">100%</span>
+    </div>
+  </div>
+
+  <!-- Ping -->
+  <div class="ping-section">
+    <div class="ping-title">// SEND A PING TO THE UNIVERSE</div>
+    <button class="ping-btn" onclick="sendPing()">💌 Ping My Boyfriend</button>
+    <div id="ping-response"></div>
+  </div>
+
+</div>
+
+<footer>
+  made with <span>💗</span> and a lot of missing you &nbsp;|&nbsp;
+  deployed on <span>vercel</span> &nbsp;·&nbsp; hosted on <span>github</span> &nbsp;·&nbsp;
+  witnessed by <span>mahan 🪲 aniket</span>
+</footer>
+
+<script>
+  // ── Stars ──
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 160; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;--d:${2+Math.random()*4}s;--o:${0.4+Math.random()*0.6};animation-delay:${Math.random()*5}s`;
+    starsEl.appendChild(s);
+  }
+
+  // ── Floating hearts ──
+  const heartsEl = document.getElementById('hearts');
+  const heartChars = ['💗','💕','💖','💓','🩷','💝','💞'];
+  for (let i = 0; i < 12; i++) {
+    const h = document.createElement('div');
+    h.className = 'fheart';
+    h.textContent = heartChars[Math.floor(Math.random()*heartChars.length)];
+    h.style.cssText = `left:${Math.random()*100}%;--sz:${14+Math.random()*18}px;--fd:${7+Math.random()*8}s;--delay:${Math.random()*8}s;--rot:${-30+Math.random()*60}deg`;
+    heartsEl.appendChild(h);
+  }
+
+  // ── Uptime bar ──
+  const bar = document.getElementById('uptime-bar');
+  for (let i = 0; i < 60; i++) {
+    const d = document.createElement('div');
+    d.className = 'uptime-day';
+    if (i < 45) d.classList.add('on');
+    else if (i < 55) d.classList.add('dim');
+    bar.appendChild(d);
+  }
+
+  // ── Cockroach logic ──
+  const roach = document.getElementById('cockroach');
+  let rx = Math.random() * window.innerWidth;
+  let ry = Math.random() * window.innerHeight;
+  let roachActive = false;
+  let roachInterval = null;
+
+  function placeRoach() {
+    rx = Math.random() * (window.innerWidth - 40);
+    ry = Math.random() * (window.innerHeight - 40);
+    roach.style.left = rx + 'px';
+    roach.style.top = ry + 'px';
+    roach.style.display = 'block';
+  }
+
+  // Idle roach: scurries to a random corner every few seconds
+  function startIdleRoach() {
+    roach.style.display = 'block';
+    placeRoach();
+  }
+  startIdleRoach();
+
+  // On mousemove, roach runs away
+  document.addEventListener('mousemove', (e) => {
+    if (!roachActive) return;
+    const dx = rx - e.clientX;
+    const dy = ry - e.clientY;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 200) {
+      const angle = Math.atan2(dy, dx);
+      rx = Math.min(window.innerWidth - 40, Math.max(0, rx + Math.cos(angle) * 60));
+      ry = Math.min(window.innerHeight - 40, Math.max(0, ry + Math.sin(angle) * 60));
+      roach.style.left = rx + 'px';
+      roach.style.top = ry + 'px';
+      roach.style.setProperty('--flip', dx > 0 ? 1 : -1);
+    }
+  });
+
+  function releaseCockroach() {
+    roachActive = true;
+    roach.style.display = 'block';
+    placeRoach();
+    showToast('🪳 Chaos mode activated! The roach is loose!');
+    if (roachInterval) clearInterval(roachInterval);
+    roachInterval = setInterval(() => {
+      rx = Math.random() * (window.innerWidth - 40);
+      ry = Math.random() * (window.innerHeight - 40);
+      roach.style.left = rx + 'px';
+      roach.style.top = ry + 'px';
+    }, 1800);
+    setTimeout(() => {
+      roachActive = false;
+      clearInterval(roachInterval);
+      roach.style.display = 'none';
+      showToast('🪳 Roach has been contained. For now.');
+    }, 12000);
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── Modal ──
+  function showModal(title, html) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+  document.getElementById('modal-overlay').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  });
+
+  // ── Love letter ──
+  function showLoveLetter() {
+    showModal('// LOVE_LETTER.TXT — DECRYPTED', `
+      Hey, it's me — the one who keeps your hoodie even when it stops smelling like you. 🥺<br/><br/>
+      I wrote this at 2am because <em>Mahan and Aniket</em> told me to "just say it already" —
+      they were right, they're always annoyingly right. 🪲🪲<br/><br/>
+      So here it is:<br/>
+      I love the way you explain things slowly even when I pretend to already know.
+      I love that you debug my feelings like you debug code — patient, methodical, never giving up.<br/><br/>
+      My heart compiles fine. It just returns <em>you</em> every single time. 💗
+    `);
+  }
+
+  // ── Random miss reasons ──
+  const reasons = [
+    "Because you laugh at your own jokes before finishing them 😭",
+    "Because you said 'it works on my machine' once and I thought it was the funniest thing ever",
+    "Because Mahan told me you asked about me first 🪲 (he tells me everything)",
+    "Because you make terminal output feel romantic somehow",
+    "Because you stayed up fixing a bug at 3am just to show me in the morning",
+    "Because Aniket keeps sending me your old messages like 'evidence' 🪲",
+    "Because your voice goes quieter when you're saying something real",
+    "Because you once said 'merge conflict' about a fight and I cried laughing",
+    "Because even your typos have personality",
+    "Because you're the only person whose git commits make me feel loved",
+  ];
+  let reasonIdx = 0;
+  function rollReason() {
+    showToast(reasons[reasonIdx % reasons.length]);
+    reasonIdx++;
+  }
+
+  // ── Mahan & Aniket ──
+  const mahanLines = [
+    "🪲 Mahan: 'yeah he literally talks about you all the time. it's embarrassing tbh'",
+    "🪲 Mahan: 'he asked me what you were doing like three times today'",
+    "🪲 Mahan: 'I'm not supposed to say this but... he misses you so much'",
+    "🪲 Mahan: 'bro you two need to just talk already I'm tired of being the messenger'",
+    "🪲 Mahan: 'I saw his face when your name came up. trust me. 💕'",
+  ];
+  const aniketLines = [
+    "🪲 Aniket: 'okay so I may have accidentally showed him this page. you're welcome.'",
+    "🪲 Aniket: 'senior gossip report: he's down bad. like actually down bad.'",
+    "🪲 Aniket: 'I have receipts. I have screenshots. he's obsessed with you.'",
+    "🪲 Aniket: 'he said your name in his sleep. I'm not even joking. call him.'",
+    "🪲 Aniket: 'my professional assessment as senior gossip engineer: you two are inevitable.'",
+  ];
+  let mi = 0, ai = 0;
+  function callMahan() { showToast(mahanLines[mi % mahanLines.length]); mi++; }
+  function callAniket() { showToast(aniketLines[ai % aniketLines.length]); ai++; }
+
+  // ── Deploy hug ──
+  const hugs = [
+    "🫂 Deploying hug... push to origin/you... ✅ deployed successfully!",
+    "🫂 npm run hug -- --target=you --duration=forever... build passed 💕",
+    "🫂 Hug queued. Estimated delivery: the moment you come back.",
+    "🫂 git push hug main... remote: 'received. holding it for you.' ✅",
+  ];
+  let hi = 0;
+  function deployCuddle() { showToast(hugs[hi % hugs.length]); hi++; }
+
+  // ── Add memory ──
+  const newMemories = [
+    { emoji: '🌧️', title: 'Rainy day texts', desc: 'You sent a voice note just to say hi' },
+    { emoji: '🎵', title: 'That one song', desc: "You said 'this reminds me of you' and I replayed it 40 times" },
+    { emoji: '🍜', title: 'Late night food', desc: 'You recommended something and I ate it thinking of you' },
+    { emoji: '📸', title: 'Blurry selfie', desc: 'The one you took at midnight, still my favourite photo' },
+  ];
+  let memIdx = 0;
+  function commitMemory() {
+    const m = newMemories[memIdx % newMemories.length];
+    const grid = document.getElementById('memories-grid');
+    const card = document.createElement('div');
+    card.className = 'memory-card';
+    card.style.animation = 'popIn 0.3s ease';
+    card.innerHTML = `<span class="memory-emoji">${m.emoji}</span><div class="memory-title">${m.title}</div><div class="memory-desc">${m.desc}</div>`;
+    grid.appendChild(card);
+    showToast(`✨ Memory committed: "${m.title}" 💕`);
+    memIdx++;
+  }
+
+  // ── Reboot heart ──
+  let rebooting = false;
+  function rebootHeart() {
+    if (rebooting) return;
+    rebooting = true;
+    const steps = [
+      '🔄 Stopping love.service...',
+      '💾 Saving memories to disk...',
+      '🧹 Clearing tear buffer...',
+      '💗 Reloading heart with fresh config...',
+      '✅ love.service restarted — uptime reset to 0. Miss you again. 💕'
+    ];
+    let i = 0;
+    function nextStep() {
+      if (i < steps.length) {
+        showToast(steps[i]);
+        i++;
+        setTimeout(nextStep, 1200);
+      } else {
+        rebooting = false;
+      }
+    }
+    nextStep();
+  }
+
+  // ── Ping ──
+  const pings = [
+    '> Pinging universe... packet sent 💌',
+    '> Signal dispatched to wherever you are 🌌',
+    '> Packet delivered: "I miss you" — 64 bytes of love 💗',
+    '> ICMP reply from his heart: ttl=forever time=0ms 💕',
+    '> Universe says: he misses you too 🥺',
+    '> Transmission successful. He felt that. 🩷',
+    '> love.send() — promise delivered ✨',
+    '> echo "come back soon" | nc universe 443 💓',
+    '> mahan and aniket confirm: ping received 🪲🪲',
+  ];
+  let pingIdx = 0;
+  function sendPing() {
+    const r = document.getElementById('ping-response');
+    r.textContent = '';
+    const msg = pings[pingIdx % pings.length];
+    pingIdx++;
+    let i = 0;
+    const iv = setInterval(() => {
+      r.textContent += msg[i]; i++;
+      if (i >= msg.length) clearInterval(iv);
+    }, 28);
+  }
+</script>
+</body>
+</html>
